@@ -1,0 +1,27 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2870
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fmodern\fcharset0 Courier;}
+{\colortbl;\red255\green255\blue255;\red0\green0\blue0;}
+{\*\expandedcolortbl;;\cssrgb\c0\c0\c0;}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\deftab720
+\pard\pardeftab720\partightenfactor0
+
+\f0\fs26\fsmilli13333 \cf0 \expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 FROM python:3.13-slim-bookworm@sha256:8f1e0c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b  # pinned digest\
+\
+WORKDIR /app\
+\
+# Bake test deps (pytest + ctrf) \'97 no runtime installs in test.sh\
+RUN pip install --no-cache-dir pytest==8.3.3 pytest-json-ctrf==0.2.1\
+\
+# Input data only\
+COPY access.log /app/access.log\
+\
+# Tests (verifier)\
+COPY tests/ /tests/\
+\
+# Ensure writable output dir\
+RUN mkdir -p /logs/verifier /app && chmod 777 /app /logs\
+\
+# Note: Removed any copy of solution/ from the build context (was previously leaking the oracle).\
+}

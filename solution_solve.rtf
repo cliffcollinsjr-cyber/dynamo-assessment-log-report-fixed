@@ -1,0 +1,44 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2870
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fmodern\fcharset0 Courier;}
+{\colortbl;\red255\green255\blue255;\red0\green0\blue0;}
+{\*\expandedcolortbl;;\cssrgb\c0\c0\c0;}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\deftab720
+\pard\pardeftab720\partightenfactor0
+
+\f0\fs26\fsmilli13333 \cf0 \expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 #!/bin/bash\
+python3 -c '\
+import json\
+from collections import Counter\
+import re\
+\
+log_path = "/app/access.log"\
+report_path = "/app/report.json"\
+\
+methods = Counter()\
+status = Counter()\
+paths = set()\
+\
+with open(log_path, "r") as f:\
+    for line in f:\
+        # Simple regex for common log format: "METHOD /path HTTP/1.x" "status"\
+        match = re.search(r'"([A-Z]+) ([^"]+)" \\d+ (\\d+)', line)\
+        if match:\
+            meth, path, st = match.groups()\
+            methods[meth] += 1\
+            status[st] += 1\
+            paths.add(path.split("?")[0])\
+\
+report = \{\
+    "total_requests": sum(methods.values()),\
+    "methods": dict(methods),\
+    "status_codes": dict(status),\
+    "unique_paths": len(paths)\
+\}\
+\
+with open(report_path, "w") as f:\
+    json.dump(report, f, indent=2)\
+print("Report generated at", report_path)\
+' \
+}
